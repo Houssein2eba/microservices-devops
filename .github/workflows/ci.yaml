@@ -75,5 +75,5 @@ jobs:
           context: ./${{ matrix.service }}
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/mscalcul-eurika-doa:${{ matrix.image }}-${{ github.sha }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/mscalcul-eurika-doa:${{ matrix.image }}-latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/microservices-devops:${{ matrix.image }}-${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/microservices-devops:${{ matrix.image }}-latest
