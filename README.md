@@ -110,50 +110,12 @@ docker compose down --volumes
 
 Compose builds local images with a `dev` tag by default. No `.env` file is required for the default local setup.
 
-## 4. Set up a self-hosted GitHub Actions runner (Windows)
+## 4. CI/CD with GitHub Actions
 
-The workflow targets a runner labelled `self-hosted`, `Windows`, and `X64`. Set it up on a Windows machine that has:
+The workflow in [.github/workflows/ci.yaml](.github/workflows/ci.yaml) uses GitHub-hosted `ubuntu-latest` runners; no local or self-hosted runner is needed.
 
-- JDK 17 installed, with `JAVA_HOME` configured
-- Docker Desktop running in Linux container mode
-- Network access to GitHub, Maven repositories, and Docker Hub
+- Pull requests targeting `main` run `mvn verify` for each service.
+- Pushes to `main` run the same tests, then build and publish all four service images to Docker Hub.
+- Published images use both a commit-specific tag (for example, `gateway-<commit-sha>`) and a moving `*-latest` tag.
 
-The Maven wrapper is included in each service. Confirm Docker is available in the runner's Windows account:
-
-```powershell
-docker --version
-docker compose version
-docker info --format '{{.OSType}}'
-```
-
-The last command should print `linux`.
-
-In the GitHub repository, open **Settings → Actions → Runners → New self-hosted runner**, select **Windows** and **x64**, then follow GitHub's displayed instructions to download, configure, and start the runner. Run the generated `config.cmd` command with the short-lived registration token from that page, then start the runner with:
-
-```powershell
-.\run.cmd
-```
-
-Keep the runner running while a workflow is queued or executing. Do not commit the registration token or runner credentials.
-
-## 5. Configure Docker Hub publishing
-
-In the repository, open **Settings → Secrets and variables → Actions → New repository secret** and add:
-
-- `DOCKERHUB_USERNAME`: your Docker Hub username (`houssein2eba`)
-- `DOCKERHUB_TOKEN`: a Docker Hub access token with read and write permissions
-
-Do not put the token in the README, source code, or a committed `.env` file.
-
-## 6. Run and check the CI/CD workflow
-
-The workflow is [.github/workflows/ci.yaml](.github/workflows/ci.yaml).
-
-- A pull request targeting `main` runs the Java tests and Docker integration checks but does not publish images.
-- A push to `main` runs the same checks. If all checks pass, the workflow publishes only the images for services whose `src/main/**`, `pom.xml`, or `Dockerfile` changed to `houssein2eba/mscalcul-eurika-doa`.
-- Changes to documentation, tests, or workflow files do not publish images. You can manually publish the current `main` images by opening **Actions → CI → Run workflow** and selecting `main`.
-- Before gateway smoke tests, the Docker integration job waits for the calculator services to register with Eureka. If startup still fails, the workflow prints the related service logs.
-
-The image tags include the commit SHA, for example `eureka-<sha>` and `gateway-<sha>`, plus moving `*-latest` tags. Check the workflow run in the **Actions** tab for test and publish results.
-
-If Docker Hub login fails with `unauthorized`, update the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets. The username must match the Docker Hub account, and the token must be valid and have write permission.
+To enable publishing, add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` under **Repository Settings → Secrets and variables → Actions**. The token must have permission to push images. The workflow only publishes images; deploying them to a running server requires a deployment target and is not configured here.
