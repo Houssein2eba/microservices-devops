@@ -37,5 +37,5 @@ jobs:
           context: ./${{ matrix.service.dir }}
           push: true
           tags: |
-            microservices-devops/${{ matrix.service.image }}:latest
-            microservices-devops/${{ matrix.service.image }}:${{ github.event.workflow_run.head_sha }}
+            houssein2eba/microservices-devops/${{ matrix.service.image }}:latest
+            houssein2eba/microservices-devops/${{ matrix.service.image }}:${{ github.event.workflow_run.head_sha }}
